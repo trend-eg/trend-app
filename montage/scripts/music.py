@@ -112,7 +112,10 @@ while t < hero_t:
     t += B / 2 if t < hero_t * 0.6 else B / 4
 add(riser(hero_t - 0.4), 0.4, 0.7)
 # hero moment: hit + warm pad, then riser into title
-add(hit(), hero_t, 1.0); add(boom(2.5), hero_t, 0.5)
+add(boom(2.5), hero_t, 0.5)
+for t0, kind, _ in tl['events']:
+    if kind == 'hero':
+        add(hit(), t0, 1.0); add(whoosh(0.5, up=False), t0 - 0.1, 0.3)
 nh = int((title_t - hero_t) * SR)
 hp_ = sum(saw(note_hz(m), nh, (-12, 0, 11)) for m in (57, 60, 64)) / 3
 hp_ = lp(hp_, 1400) * np.minimum(1, np.arange(nh) / (0.3 * SR))
