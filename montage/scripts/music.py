@@ -102,15 +102,22 @@ for t0, kind, _ in tl['events']:
     if kind == 'intro':
         add(hit(), t0, 0.9, pan=rng.uniform(-0.3, 0.3))
         add(whoosh(0.25, up=False), t0, 0.25, pan=rng.uniform(-0.6, 0.6))
-n = int(title_t * SR)
+hero_t = tl['hero']
+n = int(hero_t * SR)
 drone = lp(saw(note_hz(33), n, (-8, 0, 7)), 220) * 0.35 * np.linspace(0.3, 1, n)
 add(drone, 0)
-# ticking hats accelerating
 t = 0.0
-while t < title_t:
-    add(hat(), t, 0.35 if t < title_t / 2 else 0.5)
-    t += B / 2 if t < title_t * 0.6 else B / 4
-add(riser(title_t - 0.4), 0.4, 0.8)
+while t < hero_t:
+    add(hat(), t, 0.35 if t < hero_t / 2 else 0.5)
+    t += B / 2 if t < hero_t * 0.6 else B / 4
+add(riser(hero_t - 0.4), 0.4, 0.7)
+# hero moment: hit + warm pad, then riser into title
+add(hit(), hero_t, 1.0); add(boom(2.5), hero_t, 0.5)
+nh = int((title_t - hero_t) * SR)
+hp_ = sum(saw(note_hz(m), nh, (-12, 0, 11)) for m in (57, 60, 64)) / 3
+hp_ = lp(hp_, 1400) * np.minimum(1, np.arange(nh) / (0.3 * SR))
+add(hp_, hero_t, 0.16, -0.2); add(hp_, hero_t, 0.13, 0.3)
+add(riser(title_t - hero_t - 0.3), hero_t + 0.3, 0.6)
 add(reverse_cymbal(1.2), title_t - 1.2, 0.8)
 
 # ---------- TITLE: big boom, pad swell ----------

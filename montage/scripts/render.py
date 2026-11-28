@@ -23,6 +23,7 @@ for times, beats in [((575.5, 585.0, 594.0, 609.5), 2), ((578.0, 587.0, 596.0, 6
                      ((581.0, 589.0, 598.0, 622.0), 0.5)]:
     for t in times:
         intro.append((t, beats, 1.0, 'intro'))
+hero = [(670.7, 8, 0.75, 'hero')]  # handshake moment at 11:11-11:13
 title = [(517.5, 8, 0.6, 'title')]
 ch1 = [(23.5, 4, 1, 'c'), (29.5, 4, 1, 'c'), (32.6, 4, 1, 'c'), (112.0, 4, 1, 'c'), (147.5, 4, 1.3, 'c'), (158.0, 4, 1, 'c')]
 ch2 = [(164.5, 4, 1.5, 'c'), (184.0, 4, 1, 'c'), (291.0, 4, 1.2, 'c'), (266.0, 4, 1.5, 'c'), (318.0, 4, 1.5, 'c')]
@@ -37,7 +38,7 @@ chapters = [('01', 'الاستقبال', 'فرحة حفظة كتاب الله', 
             ('04', 'الكلمات', 'كلمات ضيوف الحفل', ch4),
             ('05', 'الفقرات الفنية', 'فقرات وطنية مبهجة', ch5)]
 
-clips = intro + title
+clips = intro + hero + title
 chapter_marks = []  # (start_beat, num, name, sub)
 for num, name, sub, lst in chapters:
     chapter_marks.append((sum(c[1] for c in clips), num, name, sub))
@@ -210,7 +211,7 @@ for ci, (s, beats, speed, kind) in enumerate(clips):
             img = transform(img, 1.06 + drift + punch, ox * t / dur, oy * t / dur)
             img = rgb_split(img, (1 - ease_out(t / 0.12)) * 8 * W / 1920)
         # flashes
-        if kind == 'intro' or is_ch_start or kind in ('title', 'end'):
+        if kind == 'intro' or is_ch_start or kind in ('title', 'end', 'hero'):
             fl = 1 - ease_out(t / (0.12 if kind == 'intro' else 0.3))
             img = img * (1 - 0.85 * fl) + 255 * 0.85 * fl
         # light leak on chapter starts
@@ -272,7 +273,7 @@ for ci, (s, beats, speed, kind) in enumerate(clips):
                 sub_w = tsub.shape[1] - 2 * pad
                 paste(img, tsub, name_r - sub_w / 2, by + int(H * 0.042), out_a * ease_out((ct - 0.6) / 0.5))
         # cinematic letterbox for highlight section
-        target = 1.0 if kind == 'c' else 0.0
+        target = 1.0 if kind in ('c', 'hero') else 0.0
         bars += (target - bars) * 0.15
         bh = int(H * 0.06 * bars)
         if bh > 0:
@@ -289,6 +290,6 @@ for ci, (s, beats, speed, kind) in enumerate(clips):
 
 enc.stdin.close(); enc.wait()
 json.dump({'bpm': BPM, 'total': frame_no / FPS, 'events': events, 'chapters': [m[0] * B for m in chapter_marks],
-           'outro': outro_beat * B, 'title': len(intro) and sum(c[1] for c in intro) * B},
+           'outro': outro_beat * B, 'hero': sum(c[1] for c in intro) * B, 'title': sum(c[1] for c in intro + hero) * B},
           open(OUT + '.timeline.json', 'w'), indent=1)
 print('done', frame_no / FPS)
